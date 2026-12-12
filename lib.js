@@ -26,45 +26,45 @@
   function num(value, name) {
     var n = typeof value === 'string' ? Number(value) : value;
     if (typeof n !== 'number' || !isFinite(n)) {
-      throw new TypeError(name + ' must be a number');
+      throw new TypeError(name + ' لازم يكون رقم');
     }
     return n;
   }
 
   function kelvin(celsius) {
-    return num(celsius, 'the temperature') + 273.15;
+    return num(celsius, 'درجة الحرارة') + 273.15;
   }
 
   function checkKelvin(t, label) {
     if (t <= 0) {
-      throw new Error((label || 'The temperature') + ' must be above absolute zero');
+      throw new Error((label || 'درجة الحرارة') + ' لازم تكون أكبر من الصفر المطلق');
     }
     if (t > 100000) {
-      throw new Error('That is far hotter than any surface this tool is meant for');
+      throw new Error('ده أسخن بكتير من أي سطح معمول له البرنامج');
     }
     return t;
   }
 
   function checkEmissivity(value) {
-    var e = num(value, 'the emissivity');
+    var e = num(value, 'الانبعاثية');
     if (e < 0 || e > 1) {
-      throw new Error('The emissivity must be between 0 and 1');
+      throw new Error('الانبعاثية لازم تكون بين 0 و1');
     }
     return e;
   }
 
   function areaOf(areaM2) {
-    var a = num(areaM2, 'the area');
+    var a = num(areaM2, 'المساحة');
     if (a <= 0) {
-      throw new Error('The area must be above zero');
+      throw new Error('المساحة لازم تكون أكبر من صفر');
     }
     return a;
   }
 
   function sphereArea(radiusCm) {
-    var r = num(radiusCm, 'the radius');
+    var r = num(radiusCm, 'نصف القطر');
     if (r <= 0) {
-      throw new Error('The radius must be above zero');
+      throw new Error('نصف القطر لازم يكون أكبر من صفر');
     }
     var m = r / 100;
     return 4 * Math.PI * m * m;
@@ -89,8 +89,8 @@
   }
 
   function exchange(bodyC, roomC, areaM2, emissivity) {
-    var body = checkKelvin(kelvin(bodyC), 'The body temperature');
-    var room = checkKelvin(kelvin(roomC), 'The room temperature');
+    var body = checkKelvin(kelvin(bodyC), 'حرارة الجسم');
+    var room = checkKelvin(kelvin(roomC), 'حرارة الغرفة');
     var a = areaOf(areaM2);
     var e = checkEmissivity(emissivity);
     var net = e * SIGMA * a * (Math.pow(body, 4) - Math.pow(room, 4));
