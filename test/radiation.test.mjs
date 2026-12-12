@@ -61,12 +61,12 @@ test('a sphere of 10 cm radius has 0.1257 square metres of surface', () => {
 });
 
 test('the tool refuses nonsense rather than printing a number', () => {
-  assert.throws(() => t.radiated(-300, 1, 1), /above absolute zero/);
-  assert.throws(() => t.radiated(20, 0, 1), /area must be above zero/);
-  assert.throws(() => t.radiated(20, 1, 1.5), /between 0 and 1/);
-  assert.throws(() => t.sphereArea(0), /radius must be above zero/);
-  assert.throws(() => t.radiated(200000, 1, 1), /far hotter/);
-  assert.throws(() => t.exchange('abc', 20, 1, 1), /must be a number/);
+  assert.throws(() => t.radiated(-300, 1, 1), /أكبر من الصفر المطلق/);
+  assert.throws(() => t.radiated(20, 0, 1), /المساحة لازم تكون أكبر من صفر/);
+  assert.throws(() => t.radiated(20, 1, 1.5), /بين 0 و1/);
+  assert.throws(() => t.sphereArea(0), /نصف القطر لازم يكون أكبر من صفر/);
+  assert.throws(() => t.radiated(200000, 1, 1), /أسخن بكتير/);
+  assert.throws(() => t.exchange('abc', 20, 1, 1), /لازم يكون رقم/);
 });
 
 test('the surface table gives five real surfaces at body temperature', () => {
