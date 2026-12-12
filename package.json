@@ -1,0 +1,10 @@
+{
+  "name": "amer-karim-thermal-radiation",
+  "version": "1.0.0",
+  "description": "The power a hot surface radiates, the wavelength it peaks at, and the net exchange with a room - an Arabic physics study tool by Amer Karim",
+  "main": "lib.js",
+  "scripts": { "test": "node --test" },
+  "keywords": ["physics", "thermal radiation", "stefan", "wien", "emissivity", "arabic", "thanawiya"],
+  "author": "Amer Karim",
+  "license": "MIT"
+}
