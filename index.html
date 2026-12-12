@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عامر كريم · الإشعاع الحراري وقانون ستيفان</title>
+<meta name="description" content="القدرة اللي بيشعها سطح ساخن بقانون ستيفان-بولتزمان، والطول الموجي اللي بيشع عنده أقصى طاقة بقانون فين، وصافي التبادل مع الغرفة، مع معامل الانبعاثية لسطوح حقيقية.">
+<meta name="author" content="Amer Karim">
+<style>
+  :root { --ink:#4b3d57; --dim:#8d7f99; --pink:#c2648f; --lilac:#9b7ad0; --line:rgba(196,160,205,.32); --glass:rgba(255,255,255,.62); }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; color:var(--ink); line-height:1.75;
+    font-family:"Segoe UI", Tahoma, "Noto Naskh Arabic", system-ui, sans-serif;
+    background:
+      radial-gradient(760px 520px at 88% -8%, #fbe0ee 0%, rgba(251,224,238,0) 62%),
+      radial-gradient(680px 520px at 6% 12%, #e6dcfb 0%, rgba(230,220,251,0) 60%),
+      radial-gradient(900px 700px at 50% 108%, #e3f0fd 0%, rgba(227,240,253,0) 65%),
+      linear-gradient(180deg, #fffafd 0%, #f8f3fe 52%, #f4f8ff 100%);
+    background-attachment:fixed;
+  }
+  header { max-width:860px; margin:0 auto; padding:44px 20px 6px; text-align:center; }
+  h1 { margin:0 0 8px; font-size:26px; font-weight:600; }
+  h1 span { color:var(--pink); }
+  .sub { margin:0 auto; max-width:640px; color:var(--dim); font-size:14.5px; }
+  main { max-width:860px; margin:0 auto; padding:8px 20px 40px; }
+  .card {
+    background:var(--glass); border:1px solid rgba(255,255,255,.9); border-radius:22px;
+    padding:20px 22px; margin:18px 0; box-shadow:0 12px 34px rgba(150,116,176,.13);
+    backdrop-filter:blur(14px) saturate(1.15); -webkit-backdrop-filter:blur(14px) saturate(1.15);
+  }
+  .card h2 { margin:0 0 2px; font-size:18px; font-weight:600; }
+  .card p.hint { margin:0 0 14px; color:var(--dim); font-size:13.5px; }
+  input[type=number], select {
+    font-family:inherit; font-size:15px; color:var(--ink); background:rgba(255,255,255,.8);
+    border:1px solid var(--line); border-radius:14px; padding:10px 13px; width:140px;
+  }
+  input[type=number]:focus, select:focus { outline:2px solid rgba(194,100,143,.35); outline-offset:1px; }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .ltr { direction:ltr; unicode-bidi:isolate; font-family:"Cascadia Mono", Consolas, "Courier New", monospace; }
+  .out { display:grid; gap:10px; grid-template-columns:1fr; margin-top:14px; }
+  @media (min-width:640px) { .out { grid-template-columns:1fr 1fr; } }
+  .cell { background:rgba(255,255,255,.72); border:1px solid var(--line); border-radius:14px; padding:10px 14px; }
+  .cell .k { color:var(--dim); font-size:12.5px; }
+  .cell .v { font-size:17px; color:#5d4b6b; direction:ltr; text-align:left; font-family:"Cascadia Mono", Consolas, "Courier New", monospace; }
+  .cell .v b { color:var(--pink); font-weight:600; }
+  .msg { min-height:20px; font-size:13.5px; margin-top:10px; }
+  .msg.bad { color:#c2517a; }
+  .msg.good { color:#6f8f76; }
+  table { width:100%; border-collapse:collapse; margin-top:12px; font-size:13.5px; }
+  th, td { border-bottom:1px solid rgba(196,160,205,.22); padding:8px 6px; text-align:right; }
+  th { color:var(--dim); font-weight:600; font-size:12.5px; }
+  td.num { direction:ltr; text-align:left; font-family:"Cascadia Mono", Consolas, monospace; }
+  footer { max-width:860px; margin:0 auto; padding:0 20px 44px; color:var(--dim); font-size:12.5px; text-align:center; }
+  @media (max-width:520px) { h1 { font-size:21px; } .card { padding:16px; border-radius:18px; } input[type=number] { width:115px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>عامر كريم <span>· الإشعاع الحراري</span></h1>
+  <p class="sub">كل سطح ساخن بيشع طاقة، والقدرة بتزيد مع الأس الرابع لدرجة الحرارة المطلقة. الصفحة بتحسب القدرة، والطول الموجي اللي الإشعاع بيبلغ عنده أقصاه، وصافي التبادل مع الغرفة.</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>١. القدرة الإشعاعية</h2>
+    <p class="hint">قانون ستيفان-بولتزمان <span class="ltr">P = ε σ A T⁴</span> بدرجة الحرارة بالكلفن، والطول الموجي عند أقصى إشعاع <span class="ltr">λmax = b / T</span>.</p>
+    <div class="row">
+      <label for="temp">درجة الحرارة (°C)</label>
+      <input type="number" id="temp" value="37" step="1">
+      <label for="area">المساحة (m²)</label>
+      <input type="number" id="area" value="1.8" min="0.001" step="0.1">
+      <label for="surf">السطح</label>
+      <select id="surf"></select>
+    </div>
+    <div class="out">
+      <div class="cell"><div class="k">القدرة الإشعاعية</div><div class="v" id="pOut">-</div></div>
+      <div class="cell"><div class="k">لكل متر مربع</div><div class="v" id="p2Out">-</div></div>
+      <div class="cell"><div class="k">أقصى طول موجي</div><div class="v" id="lamOut">-</div></div>
+      <div class="cell"><div class="k">نوع الإشعاع</div><div class="v" id="bandOut">-</div></div>
+    </div>
+    <div class="msg" id="note"></div>
+  </section>
+
+  <section class="card">
+    <h2>٢. التبادل مع الغرفة</h2>
+    <p class="hint">الجسم بيشع وبيمتص في نفس الوقت، فالصافي <span class="ltr">P = ε σ A (T⁴ − T₀⁴)</span>. لو الجسم أبرد من الغرفة بيبقى بياخد حرارة مش بيخسرها.</p>
+    <div class="row">
+      <label for="bt">حرارة الجسم (°C)</label>
+      <input type="number" id="bt" value="37" step="1">
+      <label for="rt">حرارة الغرفة (°C)</label>
+      <input type="number" id="rt" value="20" step="1">
+      <label for="area2">المساحة (m²)</label>
+      <input type="number" id="area2" value="1.8" min="0.001" step="0.1">
+    </div>
+    <div class="out">
+      <div class="cell"><div class="k">صافي القدرة</div><div class="v" id="netOut">-</div></div>
+      <div class="cell"><div class="k">لكل متر مربع</div><div class="v" id="net2Out">-</div></div>
+    </div>
+    <div class="msg" id="note2"></div>
+  </section>
+
+  <section class="card">
+    <h2>٣. مقارنة الأسطح</h2>
+    <p class="hint">نفس المساحة ونفس الحرارة، والفرق كله في معامل الانبعاثية. الأرقام محسوبة عند <span class="ltr">37 °C</span> ومساحة <span class="ltr">1 m²</span>.</p>
+    <table>
+      <thead><tr><th>السطح</th><th>الانبعاثية</th><th>القدرة (W)</th></tr></thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </section>
+</main>
+
+<footer>
+  كل الأرقام من <span class="ltr">lib.js</span>، نفس الملف اللي الاختبارات بتشتغل عليه · مشروع من <b>عامر كريم</b> · <span class="ltr">MIT</span>
+</footer>
+
+<script src="lib.js?v=20261212"></script>
+<script>
+(function () {
+  var temp = document.getElementById('temp');
+  var area = document.getElementById('area');
+  var surf = document.getElementById('surf');
+  var pOut = document.getElementById('pOut');
+  var p2Out = document.getElementById('p2Out');
+  var lamOut = document.getElementById('lamOut');
+  var bandOut = document.getElementById('bandOut');
+  var note = document.getElementById('note');
+  var bt = document.getElementById('bt');
+  var rt = document.getElementById('rt');
+  var area2 = document.getElementById('area2');
+  var netOut = document.getElementById('netOut');
+  var net2Out = document.getElementById('net2Out');
+  var note2 = document.getElementById('note2');
+  var tableBody = document.getElementById('tableBody');
+
+  function fmt(value, digits) {
+    if (value === 0) return '0';
+    var abs = Math.abs(value);
+    if (abs >= 1e5 || abs < 1e-3) return value.toExponential(2);
+    var s = value.toPrecision(digits || 4);
+    if (s.indexOf('e') >= 0) s = String(Math.round(value));
+    if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
+    return s;
+  }
+
+  function emissivityOf() {
+    var key = surf.value;
+    var found = ThermalRadiation.surfaceList.filter(function (s) { return s.key === key; })[0];
+    return found ? found.emissivity : 1;
+  }
+
+  function showPower() {
+    try {
+      var r = ThermalRadiation.radiated(Number(temp.value), Number(area.value), emissivityOf());
+      pOut.innerHTML = '<b>' + fmt(r.powerW, 4) + '</b> W';
+      p2Out.innerHTML = '<b>' + fmt(r.powerPerM2, 4) + '</b> W/m²';
+      lamOut.innerHTML = '<b>' + fmt(r.peakWavelengthNm, 4) + '</b> nm';
+      bandOut.textContent = ThermalRadiation.bandOf(r.peakWavelengthNm);
+      note.textContent = 'الحرارة بالكلفن ' + r.temperatureK.toFixed(2) + ' K، والانبعاثية ' + r.emissivity + '.';
+      note.className = 'msg good';
+    } catch (err) {
+      pOut.textContent = p2Out.textContent = lamOut.textContent = bandOut.textContent = '-';
+      note.textContent = err.message;
+      note.className = 'msg bad';
+    }
+  }
+
+  function showExchange() {
+    try {
+      var r = ThermalRadiation.exchange(Number(bt.value), Number(rt.value), Number(area2.value), 0.98);
+      var sign = r.losing ? '' : '-';
+      netOut.innerHTML = '<b>' + sign + fmt(Math.abs(r.netW), 4) + '</b> W';
+      net2Out.innerHTML = '<b>' + sign + fmt(Math.abs(r.perM2), 4) + '</b> W/m²';
+      note2.textContent = r.losing
+        ? 'الجسم بيخسر حرارة للغرفة.'
+        : 'الجسم أبرد من الغرفة، فبياخد حرارة منها.';
+      note2.className = 'msg good';
+    } catch (err) {
+      netOut.textContent = net2Out.textContent = '-';
+      note2.textContent = err.message;
+      note2.className = 'msg bad';
+    }
+  }
+
+  function fillSurfaces() {
+    ThermalRadiation.surfaceList.forEach(function (s) {
+      var option = document.createElement('option');
+      option.value = s.key;
+      option.textContent = s.label;
+      surf.appendChild(option);
+    });
+    surf.value = 'skin';
+  }
+
+  function fillTable() {
+    tableBody.textContent = '';
+    ThermalRadiation.surfaces().forEach(function (row) {
+      var tr = document.createElement('tr');
+      var name = document.createElement('td'); name.textContent = row.label;
+      var e = document.createElement('td'); e.className = 'num'; e.textContent = row.emissivity.toFixed(2);
+      var p = document.createElement('td'); p.className = 'num'; p.textContent = fmt(row.powerW, 4);
+      tr.appendChild(name); tr.appendChild(e); tr.appendChild(p);
+      tableBody.appendChild(tr);
+    });
+  }
+
+  temp.addEventListener('input', showPower);
+  area.addEventListener('input', showPower);
+  surf.addEventListener('change', showPower);
+  bt.addEventListener('input', showExchange);
+  rt.addEventListener('input', showExchange);
+  area2.addEventListener('input', showExchange);
+
+  fillSurfaces();
+  fillTable();
+  showPower();
+  showExchange();
+})();
+</script>
+</body>
+</html>
